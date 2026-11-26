@@ -1,0 +1,19 @@
+{
+  "name": "thumnaildownloderz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Full-stack YouTube Thumbnail Downloader (React + Vite + Tailwind + Express + MongoDB Atlas) configured for single-project Vercel deployment.",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "install:all": "npm install --prefix frontend && npm install --prefix backend",
+    "build": "npm run build --prefix frontend",
+    "lint": "npm run lint --prefix frontend",
+    "test": "npm test --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "start:backend": "npm start --prefix backend"
+  }
+}

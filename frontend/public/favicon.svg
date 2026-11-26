@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="thumbly-red" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF1E4B" />
+      <stop offset="55%" stop-color="#FF0033" />
+      <stop offset="100%" stop-color="#CC0029" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#thumbly-red)" />
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2" />
+  <path d="M25.5 20.8C25.5 19.2 27.25 18.2 28.62 19.02L45.1 28.92C46.42 29.71 46.42 31.63 45.1 32.42L28.62 42.32C27.25 43.14 25.5 42.15 25.5 40.55V20.8Z" fill="#FFFFFF" />
+</svg>

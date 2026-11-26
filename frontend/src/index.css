@@ -1,0 +1,257 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+:root {
+  font-family: var(--font-sans);
+  color: #f4f4f5;
+  background: #09090b;
+  color-scheme: dark;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #09090b;
+  color: #f4f4f5;
+  overflow-x: clip;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #ff335c;
+  outline-offset: 2px;
+}
+
+::selection {
+  color: #ffffff;
+  background: rgba(255, 0, 51, 0.42);
+}
+
+/* ============================================================
+   CUSTOM CREATOR STUDIO SCROLLBAR (DARK & LIGHT THEME)
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid #09090b;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, rgba(255, 0, 51, 0.58) 0%, rgba(190, 18, 60, 0.52) 100%);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ff0033 0%, #fb7185 65%, #f59e0b 100%);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: #ff0033;
+}
+
+::-webkit-scrollbar-corner {
+  background: #09090b;
+}
+
+/* Slimmer scrollbar inside inner panels, modals, and tables */
+aside::-webkit-scrollbar,
+section[role='dialog']::-webkit-scrollbar,
+textarea::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+aside::-webkit-scrollbar-thumb,
+section[role='dialog']::-webkit-scrollbar-thumb,
+textarea::-webkit-scrollbar-thumb,
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  border-width: 1.5px;
+}
+
+/* Light theme scrollbar adaptation */
+html[data-theme='light'] ::-webkit-scrollbar-track,
+html[data-theme='light']::-webkit-scrollbar-track {
+  background: #f4f4f5;
+}
+
+html[data-theme='light'] ::-webkit-scrollbar-thumb,
+html[data-theme='light']::-webkit-scrollbar-thumb {
+  border-color: #f4f4f5;
+  background: linear-gradient(180deg, rgba(255, 0, 51, 0.5) 0%, rgba(225, 29, 72, 0.45) 100%);
+}
+
+html[data-theme='light'] ::-webkit-scrollbar-thumb:hover,
+html[data-theme='light']::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ff0033 0%, #fb7185 65%, #f59e0b 100%);
+}
+
+html[data-theme='light'] ::-webkit-scrollbar-corner,
+html[data-theme='light']::-webkit-scrollbar-corner {
+  background: #f4f4f5;
+}
+
+/* Firefox fallback without overriding WebKit gradient styling */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cc0029 #09090b;
+  }
+
+  html[data-theme='light'] * {
+    scrollbar-color: #e11d48 #f4f4f5;
+  }
+}
+
+/* ============================================================
+   BROWSER AUTOFILL DARK-MODE FIX (NO WHITE INPUT FLASH)
+   ============================================================ */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f4f4f5 !important;
+  caret-color: #f4f4f5;
+  -webkit-box-shadow: 0 0 0 1000px #0d0d11 inset !important;
+  box-shadow: 0 0 0 1000px #0d0d11 inset !important;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+#youtube-url:-webkit-autofill,
+#youtube-url:-webkit-autofill:hover,
+#youtube-url:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #09090b inset !important;
+  box-shadow: 0 0 0 1000px #09090b inset !important;
+}
+
+.app-shell[data-theme='light'] input:-webkit-autofill,
+.app-shell[data-theme='light'] input:-webkit-autofill:hover,
+.app-shell[data-theme='light'] input:-webkit-autofill:focus,
+.app-shell[data-theme='light'] #youtube-url:-webkit-autofill,
+.app-shell[data-theme='light'] #youtube-url:-webkit-autofill:hover,
+.app-shell[data-theme='light'] #youtube-url:-webkit-autofill:focus {
+  -webkit-text-fill-color: #09090b !important;
+  caret-color: #09090b;
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+}
+
+/* ============================================================
+   ANNOUNCEMENT BANNER
+   ============================================================ */
+.announcement-banner {
+  padding: 10px 20px;
+  color: #fff5f7;
+  background: linear-gradient(90deg, #cc0029, #ff0033 50%, #e11d48);
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ============================================================
+   CREATOR STUDIO DARK — ADMIN PORTAL & DASHBOARD
+   ============================================================ */
+.admin-shell {
+  background-color: #09090b;
+  background-image:
+    radial-gradient(ellipse 58% 36% at 50% -8%, rgba(255, 0, 51, 0.14), transparent 72%),
+    radial-gradient(ellipse 32% 24% at 92% 14%, rgba(245, 158, 11, 0.07), transparent 70%),
+    radial-gradient(ellipse 30% 24% at 8% 18%, rgba(251, 113, 133, 0.06), transparent 72%);
+  background-attachment: fixed;
+}
+
+.admin-panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.admin-input {
+  display: block;
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: #0d0d11;
+  padding: 11px 14px;
+  color: #f4f4f5;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.admin-input:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.admin-input:focus {
+  border-color: rgba(255, 0, 51, 0.65);
+  outline: 0;
+  background: #0b0b0f;
+  box-shadow: 0 0 0 3px rgba(255, 0, 51, 0.16);
+}
+
+.admin-input::placeholder {
+  color: #71717a;
+}
+
+.admin-label {
+  display: block;
+  margin: 0 0 7px;
+  color: #d4d4d8;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .admin-input {
+    transition: none;
+  }
+}

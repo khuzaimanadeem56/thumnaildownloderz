@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thumbly — Free YouTube Thumbnail Downloader (HD &amp; 4K)</title>
+  <meta name="description"
+    content="Free online YouTube thumbnail downloader to preview and grab HD 1280x720 (maxresdefault), 4K, and YouTube Shorts thumbnails instantly in JPG, PNG, or WebP." />
+  <meta name="theme-color" content="#09090b" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Thumbly" />
+  <meta property="og:title" content="Thumbly — Free YouTube Thumbnail Downloader (HD &amp; 4K)" />
+  <meta property="og:description"
+    content="Download YouTube thumbnails in HD &amp; 4K instantly. Supports standard watch links, youtu.be, and YouTube Shorts with one-click JPG, PNG, WebP, and ZIP export." />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Thumbly — Free YouTube Thumbnail Downloader (HD &amp; 4K)" />
+  <meta name="twitter:description"
+    content="Free online YouTube thumbnail grabber for 1280x720 maxresdefault, Shorts, and multi-format JPG, PNG &amp; WebP downloads." />
+
+  <!-- Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <!-- Structured Data: WebApplication + FAQPage -->
+  <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Thumbly — YouTube Thumbnail Downloader",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Any",
+            "description": "Free online YouTube thumbnail grabber to preview and download YouTube video and YouTube Shorts thumbnails in HD 1280x720 (maxresdefault) as JPG, PNG, WebP, or ZIP.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "Download YouTube thumbnails in 1280x720 maxresdefault HD",
+              "Supports standard youtube.com, youtu.be, and YouTube Shorts links",
+              "In-browser conversion to JPG, PNG, and WebP formats",
+              "One-click ZIP archive download for all available resolutions",
+              "Zero browser storage — no account or saved history required"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I download a YouTube thumbnail in HD?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Paste any standard YouTube video, youtu.be, or YouTube Shorts link into Thumbly and click Get Thumbnails. Preview every available resolution including 1280x720 maxresdefault HD, choose JPG, PNG, or WebP, and click Download or Download All as ZIP."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which YouTube links work with this thumbnail grabber?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Thumbly supports standard youtube.com/watch links, shortened youtu.be links, YouTube Shorts URLs, embed links, live stream links, and YouTube Studio video links as long as the video is publicly accessible."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why is the 1280x720 maxresdefault thumbnail unavailable on some videos?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "YouTube only generates a 1280x720 maxresdefault image when a creator uploads a custom HD thumbnail or a high-definition video. Older or lower-resolution uploads may only provide High, Medium, or Default thumbnail sizes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I save YouTube thumbnails as PNG or WebP?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Select JPG, PNG, or WebP directly on any thumbnail card before downloading. Conversion runs locally in your browser so you get crisp assets ready for editing tools or web publishing."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is this YouTube thumbnail downloader free and does it store my history?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes, Thumbly is completely free with no sign-up or watermarks. Nothing is saved to localStorage or sessionStorage—recent searches stay only in temporary page memory until you refresh or close the tab."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+</head>
+
+<body class="bg-[#09090B] text-zinc-100 antialiased selection:bg-[#FF0033]/35 selection:text-white">
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+
+</html>

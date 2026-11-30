@@ -590,7 +590,7 @@ function App() {
               className="studio-nav-link studio-text-body text-sm font-medium text-zinc-300 transition hover:text-white"
               href="#faq"
             >
-              FAQS
+              FAQs
             </a>
           </nav>
 

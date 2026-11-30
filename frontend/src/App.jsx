@@ -584,13 +584,13 @@ function App() {
               className="studio-nav-link studio-text-body text-sm font-medium text-zinc-300 transition hover:text-white"
               href="#blogs"
             >
-              Blog
+              Blogs
             </a>
             <a
               className="studio-nav-link studio-text-body text-sm font-medium text-zinc-300 transition hover:text-white"
               href="#faq"
             >
-              FAQ
+              FAQS
             </a>
           </nav>
 

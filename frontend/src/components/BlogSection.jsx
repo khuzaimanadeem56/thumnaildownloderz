@@ -1,4 +1,5 @@
 import { Icon } from './Icons.jsx'
+import { MarkdownContent } from './MarkdownContent.jsx'
 
 function formatSafeDate(value, monthStyle = 'short') {
   if (!value) return ''
@@ -8,81 +9,6 @@ function formatSafeDate(value, monthStyle = 'short') {
     month: monthStyle,
     day: 'numeric',
     year: 'numeric',
-  })
-}
-
-function renderInlineText(text) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/)
-  return parts.map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return (
-        <strong key={i} className="font-semibold text-white">
-          {part.slice(2, -2)}
-        </strong>
-      )
-    }
-    if (part.startsWith('`') && part.endsWith('`')) {
-      return (
-        <code
-          key={i}
-          className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-rose-300"
-        >
-          {part.slice(1, -1)}
-        </code>
-      )
-    }
-    return part
-  })
-}
-
-function formatBlogContent(content) {
-  if (!content) return null
-  const sections = content.split(/\n\s*\n/)
-  return sections.map((section, idx) => {
-    const trimmed = section.trim()
-    if (trimmed.startsWith('### ')) {
-      return (
-        <h4 key={idx} className="font-display mt-7 mb-3 text-lg font-bold text-white">
-          {trimmed.slice(4)}
-        </h4>
-      )
-    }
-    if (trimmed.startsWith('## ')) {
-      return (
-        <h3 key={idx} className="font-display mt-8 mb-3 text-xl font-bold text-white">
-          {trimmed.slice(3)}
-        </h3>
-      )
-    }
-    if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-      const items = trimmed
-        .split('\n')
-        .filter((l) => l.trim().startsWith('- ') || l.trim().startsWith('* '))
-      return (
-        <ul key={idx} className="mb-5 list-disc space-y-2 pl-5 text-zinc-300">
-          {items.map((item, itemIdx) => {
-            const text = item.replace(/^[-*]\s+/, '')
-            return <li key={itemIdx}>{renderInlineText(text)}</li>
-          })}
-        </ul>
-      )
-    }
-    if (/^\d+\.\s/.test(trimmed)) {
-      const items = trimmed.split('\n').filter((l) => /^\d+\.\s/.test(l.trim()))
-      return (
-        <ol key={idx} className="mb-5 list-decimal space-y-2 pl-5 text-zinc-300">
-          {items.map((item, itemIdx) => {
-            const text = item.replace(/^\d+\.\s+/, '')
-            return <li key={itemIdx}>{renderInlineText(text)}</li>
-          })}
-        </ol>
-      )
-    }
-    return (
-      <p key={idx} className="mb-4 leading-relaxed text-zinc-300">
-        {renderInlineText(trimmed)}
-      </p>
-    )
   })
 }
 
@@ -212,7 +138,7 @@ export function BlogModal({ blog, onClose }) {
           </div>
         )}
 
-        <div className="text-[15px] leading-relaxed">{formatBlogContent(blog.content)}</div>
+        <MarkdownContent content={blog.content} />
 
         <div className="mt-8 flex justify-end border-t border-white/10 pt-5">
           <button
@@ -243,7 +169,7 @@ export function BlogSection({
 
   return (
     <section
-      className="studio-divider border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+      className="studio-divider scroll-mt-24 border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
       id="blogs"
     >
       <div className="mx-auto max-w-6xl">

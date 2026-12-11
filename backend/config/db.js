@@ -43,7 +43,7 @@ Top channels maintain a signature visual style—whether that is consistent typo
 
 ### Safe Zones & Overlay Warnings
 Always account for YouTube's interface overlays:
-1. **Time Timestamp Badge:** Sits at the bottom-right corner across desktop and mobile. Keep this area clear.
+1. **Timestamp Badge:** Sits at the bottom-right corner across desktop and mobile. Keep this area clear.
 2. **Watch Later / Queue Buttons:** Hover icons on desktop in the top-right corner.
 3. **Channel Badge / Title Overlays:** On certain mobile surfaces and shorts previews, bottom margins can get trimmed.
 
@@ -115,6 +115,12 @@ async function runOneTimeBootstrap() {
     if (existingBlogsCount === 0) {
       await Blog.create(INITIAL_BLOGS)
       console.log('Seeded initial published articles for Thumbly Blog.')
+    } else {
+      const blogsWithTypo = await Blog.find({ content: /Time Timestamp Badge/ })
+      for (const blog of blogsWithTypo) {
+        blog.content = blog.content.replaceAll('Time Timestamp Badge', 'Timestamp Badge')
+        await blog.save()
+      }
     }
 
     cache.bootstrapDone = true

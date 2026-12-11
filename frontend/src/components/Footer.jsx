@@ -1,30 +1,30 @@
 import { BrandWordmark } from './BrandWordmark.jsx'
 
 const FOOTER_NAV_LINKS = [
-  { href: '#how-it-works', label: 'How to Use' },
-  { href: '#features', label: 'Features' },
-  { href: '#blogs', label: 'Blog' },
-  { href: '#faq', label: 'FAQ' },
+  { hash: '#how-it-works', label: 'How to Use' },
+  { hash: '#features', label: 'Features' },
+  { hash: '#blogs', label: 'Blog' },
+  { hash: '#faq', label: 'FAQ' },
 ]
 
 const LEGAL_LINKS = [
-  { key: 'privacy', label: 'Privacy Policy' },
-  { key: 'terms', label: 'Terms of Service' },
-  { key: 'dmca', label: 'DMCA' },
+  { href: '/privacy-policy', label: 'Privacy Policy' },
+  { href: '/terms', label: 'Terms of Service' },
+  { href: '/dmca', label: 'DMCA' },
 ]
 
 const STACK_BADGES = ['React', 'Tailwind CSS', 'Node.js']
 
-export function Footer({ onOpenLegal }) {
+export function Footer({ basePath = '' }) {
   return (
     <footer className="studio-footer relative z-10 border-t border-white/10 bg-[#070709]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
-            <BrandWordmark href="#home" size="sm" />
+            <BrandWordmark href={basePath || '#home'} size="sm" />
             <p className="studio-text-muted text-xs leading-relaxed text-zinc-400">
               Free online YouTube thumbnail downloader for grabbing crisp 1280×720 HD video and
-              Shorts covers in JPG, PNG, or WebP.
+              Shorts covers, plus optional in-browser 4K Upscale, in JPG, PNG, or WebP.
             </p>
           </div>
 
@@ -34,9 +34,9 @@ export function Footer({ onOpenLegal }) {
             </h3>
             {FOOTER_NAV_LINKS.map((link) => (
               <a
-                key={link.href}
+                key={link.hash}
                 className="studio-text-muted text-xs text-zinc-400 transition hover:text-rose-300"
-                href={link.href}
+                href={`${basePath}${link.hash}`}
               >
                 {link.label}
               </a>
@@ -64,14 +64,13 @@ export function Footer({ onOpenLegal }) {
               Legal &amp; Trust
             </h3>
             {LEGAL_LINKS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => onOpenLegal(item.key)}
+              <a
+                key={item.href}
+                href={item.href}
                 className="studio-text-muted w-fit text-left text-xs text-zinc-400 transition hover:text-rose-300"
               >
                 {item.label}
-              </button>
+              </a>
             ))}
           </div>
         </div>
@@ -80,21 +79,14 @@ export function Footer({ onOpenLegal }) {
           <span>© {new Date().getFullYear()} Thumbly. All rights reserved.</span>
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {LEGAL_LINKS.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => onOpenLegal(item.key)}
+              <a
+                key={item.href}
+                href={item.href}
                 className="text-zinc-500 transition hover:text-zinc-300"
               >
                 {item.label}
-              </button>
+              </a>
             ))}
-            <a
-              className="text-zinc-500 opacity-60 transition hover:text-zinc-300 hover:opacity-100"
-              href="/admin/dashboard"
-            >
-              Admin
-            </a>
           </span>
         </div>
       </div>

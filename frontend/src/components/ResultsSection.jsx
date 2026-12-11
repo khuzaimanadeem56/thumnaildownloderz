@@ -17,7 +17,10 @@ export function ResultsSection({
   downloading,
   onDownloadAll,
   zipLoading,
+  zipLabel = 'Download All (ZIP)',
   onPreview,
+  onUnavailable,
+  onLoaded,
   history,
   onSelectRecent,
   onClearHistory,
@@ -25,6 +28,7 @@ export function ResultsSection({
   const hasChannel =
     metadata?.channel && metadata.channel !== 'Channel information unavailable'
   const hasDuration = Boolean(metadata?.duration)
+  const availableCount = thumbnails.filter((item) => item.available !== false).length
 
   return (
     <section
@@ -92,16 +96,18 @@ export function ResultsSection({
                   ID: {videoId}
                 </span>
                 <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[11px] text-zinc-300">
-                  {thumbnails.length} qualities
+                  {availableCount === thumbnails.length
+                    ? `${thumbnails.length} sizes`
+                    : `${availableCount} of ${thumbnails.length} available`}
                 </span>
               </div>
             </div>
 
             <button
-              className="studio-subtle-btn inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 text-sm font-semibold text-white transition hover:border-[#FF0033]/50 hover:bg-[#FF0033]/15 disabled:cursor-wait disabled:opacity-65"
+              className="studio-subtle-btn inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-5 text-sm font-semibold text-white transition hover:border-[#FF0033]/50 hover:bg-[#FF0033]/15 disabled:cursor-not-allowed disabled:opacity-55"
               type="button"
               onClick={onDownloadAll}
-              disabled={zipLoading}
+              disabled={zipLoading || availableCount === 0}
             >
               {zipLoading ? (
                 <>
@@ -111,7 +117,7 @@ export function ResultsSection({
               ) : (
                 <>
                   <Icon name="archive" size={16} className="text-rose-400" />
-                  <span>Download All (ZIP)</span>
+                  <span>{zipLabel}</span>
                 </>
               )}
             </button>
@@ -131,6 +137,8 @@ export function ResultsSection({
                 onDownload={onDownload}
                 downloading={downloading === thumbnail.quality}
                 onPreview={(item) => onPreview({ ...item, url: apiUrl(item.url) })}
+                onUnavailable={onUnavailable}
+                onLoaded={onLoaded}
               />
             ))}
           </div>

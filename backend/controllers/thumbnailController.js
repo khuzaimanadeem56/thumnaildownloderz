@@ -74,13 +74,15 @@ async function getVideoMetadata(videoId) {
     channel: 'Channel information unavailable',
     duration: null,
   }
+  let oembedStatus = null
 
   try {
     const response = await fetch(
       `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`,
       { signal: AbortSignal.timeout(5000) },
     )
-    if (!response.ok) throw new Error(`YouTube oEmbed returned ${response.status}.`)
+    oembedStatus = typeof response?.status === 'number' ? response.status : response?.ok ? 200 : 404
+    if (!response.ok) throw new Error(`YouTube oEmbed returned ${oembedStatus}.`)
     const result = await response.json()
     metadata = {
       ...metadata,
@@ -91,7 +93,7 @@ async function getVideoMetadata(videoId) {
     console.warn(`Could not retrieve YouTube title/channel for ${videoId}:`, error.message)
   }
 
-  if (process.env.YOUTUBE_API_KEY) {
+  if (process.env.YOUTUBE_API_KEY && oembedStatus !== 404 && oembedStatus !== 400) {
     try {
       const apiUrl = new URL('https://www.googleapis.com/youtube/v3/videos')
       apiUrl.searchParams.set('part', 'contentDetails')
@@ -107,7 +109,29 @@ async function getVideoMetadata(videoId) {
     }
   }
 
-  return metadata
+  return { metadata, oembedStatus }
+}
+
+async function checkThumbnailAvailability(videoId, filename) {
+  try {
+    const headResponse = await fetch(
+      `https://img.youtube.com/vi/${videoId}/${filename}.jpg`,
+      {
+        method: 'HEAD',
+        signal: AbortSignal.timeout(5000),
+      },
+    )
+    if (!headResponse?.ok) {
+      return typeof headResponse?.status === 'number' && headResponse.status >= 500
+        ? 'network_error'
+        : 'unavailable'
+    }
+    const contentType = headResponse.headers?.get?.('content-type') || ''
+    if (contentType && !contentType.startsWith('image/')) return 'unavailable'
+    return 'available'
+  } catch {
+    return 'network_error'
+  }
 }
 
 function normalizeCandidateUrl(rawInput) {
@@ -190,6 +214,38 @@ export async function getThumbnails(request, response, recordSearch = recordSear
       })
     }
 
+    const [{ metadata, oembedStatus }, availabilityStates] = await Promise.all([
+      getVideoMetadata(videoId),
+      Promise.all(
+        THUMBNAIL_QUALITIES.map((item) => checkThumbnailAvailability(videoId, item.filename)),
+      ),
+    ])
+
+    const availableCount = availabilityStates.filter((state) => state === 'available').length
+    const networkErrorCount = availabilityStates.filter((state) => state === 'network_error').length
+    const allProbesNetworkFailed =
+      networkErrorCount === THUMBNAIL_QUALITIES.length && oembedStatus === null
+
+    if (allProbesNetworkFailed) {
+      return response.status(503).json({
+        success: false,
+        code: 'UPSTREAM_UNAVAILABLE',
+        error: 'Could not reach YouTube right now. Please try again in a moment.',
+      })
+    }
+
+    const isVideoUnavailable =
+      availableCount === 0 || oembedStatus === 404 || oembedStatus === 400
+
+    if (isVideoUnavailable) {
+      return response.status(404).json({
+        success: false,
+        code: 'VIDEO_NOT_FOUND',
+        error:
+          'This video does not exist, is private, or the link is incomplete. Please check the link and try again.',
+      })
+    }
+
     // Analytics ko background me daal diya taake main response block na ho
     const recordFn =
       typeof recordSearch === 'function' && recordSearch.name !== 'next'
@@ -201,11 +257,11 @@ export async function getThumbnails(request, response, recordSearch = recordSear
       console.warn('Analytics recording skipped:', err.message)
     }
 
-    const thumbnails = THUMBNAIL_QUALITIES.map((item) => ({
+    const thumbnails = THUMBNAIL_QUALITIES.map((item, index) => ({
       ...item,
       url: `/thumbnails/image/${videoId}/${item.filename}`,
+      available: availabilityStates[index] === 'available',
     }))
-    const metadata = await getVideoMetadata(videoId)
 
     // Check if headers are already sent to prevent ERR_HTTP_HEADERS_SENT
     if (response.headersSent) {

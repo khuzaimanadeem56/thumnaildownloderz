@@ -53,6 +53,11 @@ export async function apiRequest(path, { token, ...options } = {}) {
   }
 
   const result = await response.json()
-  if (!response.ok) throw new Error(result.error || 'The request could not be completed.')
+  if (!response.ok) {
+    const error = new Error(result.error || 'The request could not be completed.')
+    error.status = response.status
+    error.code = result.code || null
+    throw error
+  }
   return result
 }

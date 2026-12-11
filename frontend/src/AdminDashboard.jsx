@@ -1223,7 +1223,7 @@ function AdminDashboard() {
                     id="seo-title"
                     className={fieldClass}
                     maxLength="120"
-                    placeholder="Thumbly — Free YouTube Thumbnail Downloader (HD & 4K)"
+                    placeholder="Thumbly — Free YouTube Thumbnail Downloader (HD + 4K Upscale)"
                     value={config.seo.title}
                     onChange={(event) =>
                       setConfig({

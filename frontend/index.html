@@ -5,23 +5,25 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thumbly — Free YouTube Thumbnail Downloader (HD &amp; 4K)</title>
+  <title>Thumbly — Free YouTube Thumbnail Downloader (HD + 4K Upscale)</title>
   <meta name="description"
-    content="Free online YouTube thumbnail downloader to preview and grab HD 1280x720 (maxresdefault), 4K, and YouTube Shorts thumbnails instantly in JPG, PNG, or WebP." />
+    content="Free online YouTube thumbnail downloader to preview and grab original HD 1280x720 (maxresdefault) and YouTube Shorts thumbnails, plus optional in-browser 4K Upscale (3840x2160), in JPG, PNG, or WebP." />
   <meta name="theme-color" content="#09090b" />
+  <link rel="canonical" href="__SITE_URL__/" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
+  <meta property="og:url" content="__SITE_URL__/" />
   <meta property="og:site_name" content="Thumbly" />
-  <meta property="og:title" content="Thumbly — Free YouTube Thumbnail Downloader (HD &amp; 4K)" />
+  <meta property="og:title" content="Thumbly — Free YouTube Thumbnail Downloader (HD + 4K Upscale)" />
   <meta property="og:description"
-    content="Download YouTube thumbnails in HD &amp; 4K instantly. Supports standard watch links, youtu.be, and YouTube Shorts with one-click JPG, PNG, WebP, and ZIP export." />
+    content="Download original YouTube thumbnails in HD (1280x720) with optional in-browser 4K Upscale (3840x2160). Supports standard watch links, youtu.be, and YouTube Shorts with JPG, PNG, WebP, and ZIP export." />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Thumbly — Free YouTube Thumbnail Downloader (HD &amp; 4K)" />
+  <meta name="twitter:title" content="Thumbly — Free YouTube Thumbnail Downloader (HD + 4K Upscale)" />
   <meta name="twitter:description"
-    content="Free online YouTube thumbnail grabber for 1280x720 maxresdefault, Shorts, and multi-format JPG, PNG &amp; WebP downloads." />
+    content="Free online YouTube thumbnail grabber for original 1280x720 maxresdefault HD, optional 4K Upscale (3840x2160), Shorts, and multi-format JPG, PNG &amp; WebP downloads." />
 
   <!-- Fonts: Plus Jakarta Sans & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -38,19 +40,21 @@
           {
             "@type": "WebApplication",
             "name": "Thumbly — YouTube Thumbnail Downloader",
+            "url": "__SITE_URL__/",
             "applicationCategory": "MultimediaApplication",
             "operatingSystem": "Any",
-            "description": "Free online YouTube thumbnail grabber to preview and download YouTube video and YouTube Shorts thumbnails in HD 1280x720 (maxresdefault) as JPG, PNG, WebP, or ZIP.",
+            "description": "Free online YouTube thumbnail grabber to preview and download original HD 1280x720 (maxresdefault) and YouTube Shorts thumbnails, plus optional in-browser 4K Upscale (3840x2160), as JPG, PNG, WebP, or ZIP.",
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "USD"
             },
             "featureList": [
-              "Download YouTube thumbnails in 1280x720 maxresdefault HD",
+              "Download original YouTube thumbnails in 1280x720 maxresdefault HD",
+              "Optional in-browser 4K Upscale (3840x2160) from HD 1280x720",
               "Supports standard youtube.com, youtu.be, and YouTube Shorts links",
               "In-browser conversion to JPG, PNG, and WebP formats",
-              "One-click ZIP archive download for all available resolutions",
+              "One-click ZIP archive download for available resolutions",
               "Zero browser storage — no account or saved history required"
             ]
           },
@@ -79,6 +83,14 @@
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "YouTube only generates a 1280x720 maxresdefault image when a creator uploads a custom HD thumbnail or a high-definition video. Older or lower-resolution uploads may only provide High, Medium, or Default thumbnail sizes."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does YouTube provide original 4K thumbnails, and how does 4K Upscale work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. YouTube's maximum original thumbnail size is 1280x720 (maxresdefault), even for 4K videos. Thumbly's 4K Upscaled (3840x2160) option upscales the largest available HD thumbnail directly in your browser using high-quality canvas smoothing and exports it as JPG, PNG, or WebP."
                 }
               },
               {

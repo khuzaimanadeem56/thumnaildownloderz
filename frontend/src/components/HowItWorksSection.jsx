@@ -3,7 +3,7 @@ import { Icon } from './Icons.jsx'
 export function HowItWorksSection() {
   return (
     <section
-      className="studio-divider border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+      className="studio-divider scroll-mt-24 border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
       id="how-it-works"
     >
       <div className="mx-auto max-w-6xl">

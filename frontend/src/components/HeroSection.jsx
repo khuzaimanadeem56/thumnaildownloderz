@@ -7,11 +7,12 @@ export function HeroSection({
   onPaste,
   onClear,
   loading,
+  inlineError,
   urlInputRef,
 }) {
   return (
     <section
-      className="relative px-4 pt-14 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-12 lg:px-8"
+      className="relative scroll-mt-24 px-4 pt-14 pb-10 text-center sm:px-6 sm:pt-20 sm:pb-12 lg:px-8"
       id="home"
     >
       <div className="mx-auto max-w-3xl">
@@ -21,22 +22,22 @@ export function HeroSection({
         </div>
 
         <h1 className="studio-text-strong font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
-          Download YouTube Thumbnails in{' '}
+          Download YouTube Thumbnails in HD — with{' '}
           <span className="bg-gradient-to-r from-[#FF0033] via-rose-400 to-amber-300 bg-clip-text text-transparent">
-            HD &amp; 4K
+            4K Upscale
           </span>
         </h1>
 
         <p className="studio-text-body mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-          Grab crisp{' '}
+          Grab original{' '}
           <strong className="studio-text-strong font-medium text-zinc-200">
             1280×720 maxresdefault
-          </strong>
-          , standard video, and{' '}
+          </strong>{' '}
+          HD, standard video, and{' '}
           <strong className="studio-text-strong font-medium text-zinc-200">
             YouTube Shorts thumbnails
           </strong>{' '}
-          in seconds. Preview every resolution and export instantly as JPG, PNG, WebP, or ZIP.
+          — or export a browser-rendered 4K Upscaled (3840×2160) version in JPG, PNG, WebP, or ZIP.
         </p>
 
         {/* High-Converting Glowing URL Input Bar */}
@@ -64,6 +65,8 @@ export function HeroSection({
                 value={videoUrl}
                 onChange={(event) => onVideoUrlChange(event.target.value)}
                 autoComplete="url"
+                aria-invalid={Boolean(inlineError)}
+                aria-describedby={inlineError ? 'youtube-url-error' : undefined}
                 required
                 className="studio-text-strong h-12 w-full min-w-0 bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none sm:text-[15px]"
               />
@@ -108,6 +111,25 @@ export function HeroSection({
               )}
             </button>
           </div>
+
+          {inlineError && (
+            <div
+              id="youtube-url-error"
+              role="alert"
+              className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-left text-xs leading-relaxed text-rose-200 backdrop-blur-md sm:text-sm"
+            >
+              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/20 text-rose-300">
+                <Icon name="close" size={12} />
+              </span>
+              <p>
+                <strong className="font-bold tracking-wide text-rose-100 uppercase">
+                  {inlineError.title}
+                </strong>
+                {' — '}
+                {inlineError.message}
+              </p>
+            </div>
+          )}
         </form>
 
         {/* Quick Capability Pills */}

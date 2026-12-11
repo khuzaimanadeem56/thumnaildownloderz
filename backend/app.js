@@ -14,6 +14,14 @@ dotenv.config()
 const app = express()
 app.set('trust proxy', 1)
 
+app.use((_request, response, next) => {
+  response.setHeader('X-Frame-Options', 'SAMEORIGIN')
+  response.setHeader('X-Content-Type-Options', 'nosniff')
+  response.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+  response.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
+  return next()
+})
+
 function normalizeOrigin(value) {
   if (typeof value !== 'string') return ''
   return value.trim().replace(/\/+$/, '').toLowerCase()

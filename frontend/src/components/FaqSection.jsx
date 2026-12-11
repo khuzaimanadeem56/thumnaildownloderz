@@ -17,6 +17,11 @@ const FAQS = [
             'YouTube only generates a 1280×720 maxresdefault image when a creator uploads a custom HD thumbnail or a high-definition video. Older or lower-resolution uploads may only offer High, Medium, or Default thumbnail sizes.',
     },
     {
+        question: 'Does YouTube provide original 4K thumbnails, and how does 4K Upscale work?',
+        answer:
+            'No — YouTube does not serve native 4K thumbnails. Even for 4K videos, the largest original thumbnail YouTube provides is 1280×720 (maxresdefault). Our 4K Upscaled (3840×2160) option takes the highest available HD thumbnail and upscales it directly in your browser onto a 3840×2160 canvas using high-quality smoothing, then exports it in JPG, PNG, or WebP.',
+    },
+    {
         question: 'Can I save YouTube thumbnails as PNG or WebP?',
         answer:
             'Yes. Select JPG, PNG, or WebP directly on any thumbnail card before downloading. Conversion runs instantly in your browser so the original YouTube thumbnail stays sharp and ready for Photoshop, Figma, or web publishing.',
@@ -31,7 +36,7 @@ const FAQS = [
 export function FaqSection() {
     return (
         <section
-            className="studio-divider border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+            className="studio-divider scroll-mt-24 border-t border-white/10 px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
             id="faq"
         >
             <div className="mx-auto max-w-3xl">

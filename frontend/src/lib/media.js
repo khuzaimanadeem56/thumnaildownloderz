@@ -6,28 +6,72 @@ export const FORMATS = {
 
 export const FORMAT_OPTIONS = Object.keys(FORMATS)
 
-export function formatBlob(sourceBlob, format) {
-  if (format === 'JPG') return Promise.resolve(sourceBlob)
+export const UPSCALE_4K = {
+  width: 3840,
+  height: 2160,
+}
+
+export function formatBlob(sourceBlob, format, options = {}) {
+  const targetWidth = Number.isInteger(options?.width) && options.width > 0 ? options.width : null
+  const targetHeight = Number.isInteger(options?.height) && options.height > 0 ? options.height : null
+  const needsResize = Boolean(targetWidth && targetHeight)
+
+  if (format === 'JPG' && !needsResize) return Promise.resolve(sourceBlob)
 
   return new Promise((resolve, reject) => {
     const sourceUrl = URL.createObjectURL(sourceBlob)
     const image = new Image()
     image.onload = () => {
       const canvas = document.createElement('canvas')
-      canvas.width = image.naturalWidth
-      canvas.height = image.naturalHeight
+      const outWidth = targetWidth || image.naturalWidth
+      const outHeight = targetHeight || image.naturalHeight
+      canvas.width = outWidth
+      canvas.height = outHeight
       const context = canvas.getContext('2d')
       if (!context) {
         URL.revokeObjectURL(sourceUrl)
         reject(new Error('Image conversion is not supported by this browser.'))
         return
       }
-      context.drawImage(image, 0, 0)
-      canvas.toBlob((blob) => {
-        URL.revokeObjectURL(sourceUrl)
-        if (blob) resolve(blob)
-        else reject(new Error(`Could not convert this image to ${format}.`))
-      }, FORMATS[format])
+
+      if (needsResize) {
+        context.imageSmoothingEnabled = true
+        context.imageSmoothingQuality = 'high'
+        if ('filter' in context) {
+          context.filter = 'contrast(1.04) saturate(1.03)'
+        }
+        const srcRatio = image.naturalWidth / image.naturalHeight
+        const dstRatio = outWidth / outHeight
+        if (Math.abs(srcRatio - dstRatio) <= 0.03) {
+          context.drawImage(image, 0, 0, outWidth, outHeight)
+        } else {
+          context.filter = 'none'
+          context.fillStyle = '#000000'
+          context.fillRect(0, 0, outWidth, outHeight)
+          if ('filter' in context) {
+            context.filter = 'contrast(1.04) saturate(1.03)'
+          }
+          const scale = Math.min(outWidth / image.naturalWidth, outHeight / image.naturalHeight)
+          const drawWidth = Math.round(image.naturalWidth * scale)
+          const drawHeight = Math.round(image.naturalHeight * scale)
+          const offsetX = Math.round((outWidth - drawWidth) / 2)
+          const offsetY = Math.round((outHeight - drawHeight) / 2)
+          context.drawImage(image, offsetX, offsetY, drawWidth, drawHeight)
+        }
+      } else {
+        context.drawImage(image, 0, 0)
+      }
+
+      const quality = format === 'PNG' ? undefined : 0.92
+      canvas.toBlob(
+        (blob) => {
+          URL.revokeObjectURL(sourceUrl)
+          if (blob) resolve(blob)
+          else reject(new Error(`Could not convert this image to ${format}.`))
+        },
+        FORMATS[format],
+        quality,
+      )
     }
     image.onerror = () => {
       URL.revokeObjectURL(sourceUrl)

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { apiRequest, apiUrl } from './lib/api.js'
 import { parseYouTubeUrl } from './lib/youtube.js'
-import { FORMAT_OPTIONS, downloadBlob, formatBlob, makeZip } from './lib/media.js'
+import { FORMAT_OPTIONS, UPSCALE_4K, downloadBlob, formatBlob, makeZip } from './lib/media.js'
 import { Navbar } from './components/Navbar.jsx'
 import { HeroSection } from './components/HeroSection.jsx'
 import { ResultsSection } from './components/ResultsSection.jsx'
@@ -12,7 +12,6 @@ import { FaqSection } from './components/FaqSection.jsx'
 import { Footer } from './components/Footer.jsx'
 import { PreviewLightbox } from './components/PreviewLightbox.jsx'
 import { ToastContainer } from './components/ToastContainer.jsx'
-import { LegalModal } from './components/LegalModal.jsx'
 import { BackToTopButton } from './components/BackToTopButton.jsx'
 import './App.css'
 
@@ -25,6 +24,8 @@ function App() {
   const [metadata, setMetadata] = useState(null)
   const [history, setHistory] = useState([])
   const [formats, setFormats] = useState({})
+  const [unavailableQualities, setUnavailableQualities] = useState({})
+  const [loadedDimensions, setLoadedDimensions] = useState({})
   const [loading, setLoading] = useState(false)
   const [downloading, setDownloading] = useState('')
   const [copied, setCopied] = useState('')
@@ -32,6 +33,7 @@ function App() {
   const [preview, setPreview] = useState(null)
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState('error')
+  const [inlineError, setInlineError] = useState(null)
   const [siteConfig, setSiteConfig] = useState(null)
   const [blogs, setBlogs] = useState([])
   const [blogsLoading, setBlogsLoading] = useState(true)
@@ -40,7 +42,6 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [theme, setTheme] = useState('dark')
   const [toasts, setToasts] = useState([])
-  const [activeLegalDoc, setActiveLegalDoc] = useState(null)
 
   const visitRecorded = useRef(false)
   const toastCounter = useRef(0)
@@ -75,16 +76,96 @@ function App() {
   }, [])
 
   const focusUrlInput = useCallback(() => {
-    urlInputRef.current?.focus()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    urlInputRef.current?.focus({ preventScroll: true })
   }, [])
 
   const handleFormatChange = useCallback((quality, format) => {
     setFormats((current) => ({ ...current, [quality]: format }))
   }, [])
 
+  const handleThumbnailUnavailable = useCallback((quality) => {
+    setUnavailableQualities((current) => (current[quality] ? current : { ...current, [quality]: true }))
+  }, [])
+
+  const handleThumbnailLoaded = useCallback((quality, width, height) => {
+    if (!width || !height) return
+    setLoadedDimensions((current) => {
+      const prev = current[quality]
+      if (prev && prev.width === width && prev.height === height) return current
+      return { ...current, [quality]: { width, height } }
+    })
+  }, [])
+
+  const clearResults = useCallback(() => {
+    setThumbnails([])
+    setVideoId('')
+    setMetadata(null)
+    setFormats({})
+    setUnavailableQualities({})
+    setLoadedDimensions({})
+    setCopied('')
+    setPreview(null)
+  }, [])
+
+  const handleVideoUrlChange = useCallback((nextValue) => {
+    setVideoUrl(nextValue)
+    setInlineError(null)
+  }, [])
+
   const closePreview = useCallback(() => setPreview(null), [])
-  const closeLegalDoc = useCallback(() => setActiveLegalDoc(null), [])
   const closeBlog = useCallback(() => setActiveBlog(null), [])
+
+  const displayThumbnails = useMemo(() => {
+    if (thumbnails.length === 0) return []
+    const normalized = thumbnails.map((item) => ({
+      ...item,
+      available: item.available !== false && !unavailableQualities[item.quality],
+    }))
+    const upscaleSource =
+      normalized.find((item) => item.quality === 'max' && item.available) ||
+      normalized.find((item) => item.available)
+
+    const measured = upscaleSource ? loadedDimensions[upscaleSource.quality] : null
+    const actualSourceRes = measured
+      ? `${measured.width}x${measured.height}`
+      : upscaleSource?.resolution?.replaceAll(' × ', 'x') || null
+    const isRealHd1280 = actualSourceRes === '1280x720'
+
+    const upscaleNote = !upscaleSource
+      ? 'No source thumbnail is available for this video.'
+      : isRealHd1280
+        ? "Upscaled from HD 1280x720 — YouTube's original thumbnail is HD, not 4K."
+        : `Upscaled from ${actualSourceRes} — HD 1280x720 is unavailable for this video; YouTube's original thumbnail is not 4K.`
+
+    const upscaleCard = {
+      quality: 'upscaled4k',
+      label: '4K Upscaled (3840x2160)',
+      resolution: `${UPSCALE_4K.width} × ${UPSCALE_4K.height}`,
+      badge: '4K UPSCALE',
+      badgeClass: 'upscale',
+      url: upscaleSource ? upscaleSource.url : normalized[0].url,
+      available: Boolean(upscaleSource),
+      isUpscaled: true,
+      sourceResolution: actualSourceRes,
+      upscaleWidth: UPSCALE_4K.width,
+      upscaleHeight: UPSCALE_4K.height,
+      note: upscaleNote,
+    }
+
+    return [...normalized, upscaleCard]
+  }, [thumbnails, unavailableQualities, loadedDimensions])
+
+  const zipLabel = useMemo(() => {
+    const available = displayThumbnails.filter((item) => item.available !== false)
+    if (available.length === 0) return 'Download All (ZIP)'
+    const selectedFormats = new Set(available.map((item) => formats[item.quality] || 'JPG'))
+    if (selectedFormats.size === 1) {
+      const [onlyFormat] = selectedFormats
+      return `Download All as ${onlyFormat} (ZIP)`
+    }
+    return 'Download All (Selected Formats · ZIP)'
+  }, [displayThumbnails, formats])
 
   useEffect(() => {
     if (!visitRecorded.current) {
@@ -169,17 +250,20 @@ function App() {
     event.preventDefault()
     if (loading) return
 
+    clearResults()
+    setInlineError(null)
+    setMessage('')
+
     const parsed = parseYouTubeUrl(videoUrl)
     if (parsed.error) {
-      notify(parsed.error, 'error', 'Invalid link')
+      setInlineError({ title: 'INVALID LINK', message: parsed.error })
+      notify(parsed.error, 'error', 'INVALID LINK')
       urlInputRef.current?.focus()
       return
     }
 
     const submittedUrl = parsed.normalizedUrl
     setLoading(true)
-    setMessage('')
-    setCopied('')
     try {
       const result = await apiRequest('/thumbnails', {
         method: 'POST',
@@ -193,6 +277,8 @@ function App() {
       setVideoId(result.videoId)
       setMetadata(result.metadata || null)
       setFormats({})
+      setUnavailableQualities({})
+      setLoadedDimensions({})
       saveToHistory(videoUrl.trim() || submittedUrl)
       notify(
         'All available YouTube thumbnail sizes are ready to preview and download.',
@@ -200,16 +286,23 @@ function App() {
         'Thumbnails fetched',
       )
     } catch (error) {
-      setThumbnails([])
-      setVideoId('')
-      setMetadata(null)
-      notify(
-        error instanceof TypeError
-          ? 'Could not reach the thumbnail service. Check that the backend is running.'
-          : error.message,
-        'error',
-        'Fetch failed',
-      )
+      clearResults()
+      if (error.status === 404 || error.code === 'VIDEO_NOT_FOUND') {
+        const notFoundMsg =
+          'This video does not exist, is private, or the link is incomplete. Please check the link and try again.'
+        setInlineError({ title: 'VIDEO NOT FOUND', message: notFoundMsg })
+        notify(notFoundMsg, 'error', 'VIDEO NOT FOUND')
+      } else if (error.status === 400) {
+        setInlineError({ title: 'INVALID LINK', message: error.message })
+        notify(error.message, 'error', 'INVALID LINK')
+      } else {
+        const fetchMsg =
+          error instanceof TypeError
+            ? 'Could not reach the thumbnail service. Check that the backend is running.'
+            : error.message
+        setInlineError({ title: 'FETCH FAILED', message: fetchMsg })
+        notify(fetchMsg, 'error', 'FETCH FAILED')
+      }
     } finally {
       setLoading(false)
     }
@@ -237,15 +330,24 @@ function App() {
 
   function clearInput() {
     setVideoUrl('')
+    clearResults()
+    setInlineError(null)
     notify('URL input cleared.', 'info', 'Cleared')
     urlInputRef.current?.focus()
   }
 
   async function copyThumbnailUrl(thumbnail) {
+    if (thumbnail.available === false) return
     try {
       await navigator.clipboard.writeText(apiUrl(thumbnail.url))
       setCopied(thumbnail.quality)
-      notify(`${thumbnail.label} image URL copied to clipboard.`, 'success', 'URL copied')
+      notify(
+        thumbnail.isUpscaled
+          ? `Source ${thumbnail.sourceResolution || 'original'} image URL copied (4K upscale is generated in-browser on download).`
+          : `${thumbnail.label} image URL copied to clipboard.`,
+        'success',
+        'URL copied',
+      )
     } catch {
       notify(
         'Could not access the clipboard. Check your browser permissions.',
@@ -258,16 +360,23 @@ function App() {
   async function getImageBlob(thumbnail, format) {
     const response = await fetch(apiUrl(thumbnail.url))
     if (!response.ok) throw new Error(`${thumbnail.label} is not available to download.`)
-    return formatBlob(await response.blob(), format)
+    const options = thumbnail.isUpscaled
+      ? { width: thumbnail.upscaleWidth, height: thumbnail.upscaleHeight }
+      : undefined
+    return formatBlob(await response.blob(), format, options)
   }
 
   async function downloadThumbnail(thumbnail) {
+    if (thumbnail.available === false) return
     const format = formats[thumbnail.quality] || 'JPG'
     setDownloading(thumbnail.quality)
     setMessage('')
     try {
       const blob = await getImageBlob(thumbnail, format)
-      downloadBlob(blob, `youtube-${videoId}-${thumbnail.quality}.${format.toLowerCase()}`)
+      const filename = thumbnail.isUpscaled
+        ? `youtube-${videoId}-4k-upscaled-3840x2160.${format.toLowerCase()}`
+        : `youtube-${videoId}-${thumbnail.quality}.${format.toLowerCase()}`
+      downloadBlob(blob, filename)
       notify(`${thumbnail.label} download started as ${format}.`, 'success', 'Download started')
       try {
         await apiRequest('/analytics/download', { method: 'POST' })
@@ -292,21 +401,30 @@ function App() {
   }
 
   async function downloadAll() {
+    const availableThumbnails = displayThumbnails.filter((item) => item.available !== false)
+    if (availableThumbnails.length === 0) return
     setZipLoading(true)
     setMessage('')
     try {
       const files = await Promise.all(
-        thumbnails.map(async (thumbnail) => {
+        availableThumbnails.map(async (thumbnail) => {
           const format = formats[thumbnail.quality] || 'JPG'
           const blob = await getImageBlob(thumbnail, format)
+          const fileName = thumbnail.isUpscaled
+            ? `4k-upscaled-3840x2160.${format.toLowerCase()}`
+            : `${thumbnail.quality}-${thumbnail.resolution.replaceAll(' × ', 'x')}.${format.toLowerCase()}`
           return {
-            name: `${thumbnail.quality}-${thumbnail.resolution.replaceAll(' × ', 'x')}.${format.toLowerCase()}`,
+            name: fileName,
             data: new Uint8Array(await blob.arrayBuffer()),
           }
         }),
       )
       downloadBlob(makeZip(files), `youtube-${videoId}-thumbnails.zip`)
-      notify('ZIP archive download started with all available qualities.', 'success', 'ZIP ready')
+      notify(
+        `ZIP archive download started with ${files.length} thumbnails in your selected formats.`,
+        'success',
+        'ZIP ready',
+      )
       try {
         await Promise.all(files.map(() => apiRequest('/analytics/download', { method: 'POST' })))
       } catch (error) {
@@ -376,17 +494,18 @@ function App() {
       <main className="relative z-10">
         <HeroSection
           videoUrl={videoUrl}
-          onVideoUrlChange={setVideoUrl}
+          onVideoUrlChange={handleVideoUrlChange}
           onSubmit={fetchThumbnails}
           onPaste={pasteFromClipboard}
           onClear={clearInput}
           loading={loading}
+          inlineError={inlineError}
           urlInputRef={urlInputRef}
         />
 
         <ResultsSection
           loading={loading}
-          thumbnails={thumbnails}
+          thumbnails={displayThumbnails}
           videoId={videoId}
           metadata={metadata}
           formats={formats}
@@ -398,7 +517,10 @@ function App() {
           downloading={downloading}
           onDownloadAll={downloadAll}
           zipLoading={zipLoading}
+          zipLabel={zipLabel}
           onPreview={setPreview}
+          onUnavailable={handleThumbnailUnavailable}
+          onLoaded={handleThumbnailLoaded}
           history={history}
           onSelectRecent={selectRecentSearch}
           onClearHistory={clearHistory}
@@ -419,11 +541,9 @@ function App() {
         <FaqSection />
       </main>
 
-      <Footer onOpenLegal={setActiveLegalDoc} />
+      <Footer />
 
       <BackToTopButton />
-
-      {activeLegalDoc && <LegalModal docKey={activeLegalDoc} onClose={closeLegalDoc} />}
 
       {activeBlog && <BlogModal blog={activeBlog} onClose={closeBlog} />}
 
